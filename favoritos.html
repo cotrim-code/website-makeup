@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glitz & Gloom — Favoritos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="logo1.png">
+  <style>
+    .star {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      color: rgba(255,255,255,0.6);
+      transition: color 0.2s ease;
+      z-index: 5;
+    }
+    .star.favorito { color: gold; }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">G&amp;G</div>
+        <div>
+          <h1>Glitz & Gloom</h1>
+          <p>Makeup • Y2K vibes</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="index.html" class="btn">🏠 Voltar</a>
+        <button id="btnCarrinho" class="btn neon">Carrinho (0)</button>
+      </div>
+    </header>
+
+    <main>
+      <h2 style="font-family:'Orbitron',sans-serif;color:var(--accent);margin-bottom:20px">
+        ⭐ Seus Favoritos
+      </h2>
+
+      <div id="favoritos-lista" class="grid"></div>
+
+      <div id="favoritos-vazio" style="display:none;text-align:center;margin-top:40px">
+        <p style="color:var(--accent);font-size:18px">✨ Nenhum item adicionado aos favoritos ✨</p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="small">© 2025 Glitz & Gloom — Todos os direitos reservados</div>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const container = document.getElementById("favoritos-lista");
+  const vazio = document.getElementById("favoritos-vazio");
+
+  let favoritos = JSON.parse(localStorage.getItem("favoritos")) || [];
+
+  const produtos = {
+    "batom-rose": { nome: "Velvet Lip Paint", preco: "R$49,90", imagem: "batom1.png" },
+    "paleta-galaxy": { nome: "Paleta Cosmic 09 cores", preco: "R$129,90", imagem: "paleta1.png" },
+    "gloss-neon": { nome: "Gloss Holográfico", preco: "R$39,90", imagem: "gloss1.png" },
+    "pinceis-chrome": { nome: "Kit Pincéis Oncinha", preco: "R$89,90", imagem: "pinceis1.png" },
+    "iluminador-moon": { nome: "Moonlight Glow", preco: "R$59,90", imagem: "iluminador1.png" },
+    "delineador-neon": { nome: "Neon Vibes Liner", preco: "R$34,90", imagem: "delineador1.png" },
+    "blush-candy": { nome: "Candy Pop Blush", preco: "R$44,90", imagem: "blush1.png" }
+  };
+
+  function mostrarToast(msg) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = msg;
+    document.getElementById("toastContainer").appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  function renderizarFavoritos() {
+    container.innerHTML = "";
+    if(favoritos.length === 0) {
+      vazio.style.display = "block";
+      return;
+    }
+    vazio.style.display = "none";
+
+    favoritos.forEach(id => {
+      const p = produtos[id];
+      if (!p) return;
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <span class="star favorito">★</span>
+        <img class="product-img" src="${p.imagem}" alt="${p.nome}">
+        <div class="meta">
+          <h3>${p.nome}</h3>
+          <div class="price">${p.preco}</div>
+          <div class="buy">
+            <a href="produto.html?id=${id}" class="btn outline">Ver</a>
+          </div>
+        </div>
+      `;
+      card.querySelector(".star").addEventListener("click", () => {
+        favoritos = favoritos.filter(f => f !== id);
+        localStorage.setItem("favoritos", JSON.stringify(favoritos));
+        renderizarFavoritos();
+        mostrarToast("⭐ Item removido dos favoritos!");
+      });
+      container.appendChild(card);
+    });
+  }
+
+  renderizarFavoritos();
+});
+</script>
+
+</body>
+</html>

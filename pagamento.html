@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glitz & Gloom — Pagamento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="logo1.png">
+  <style>
+    .opcao-pagamento { display: flex; gap: 10px; margin-bottom: 20px; }
+    .opcao-pagamento label { cursor: pointer; }
+    #pixForm, #cartaoForm { max-width: 400px; margin: auto; display: none; flex-direction: column; gap: 15px; }
+    #qrCodePix { display:block; margin:auto; width:200px; height:200px; }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">G&amp;G</div>
+        <div>
+          <h1>Glitz & Gloom</h1>
+          <p>Makeup • Y2K vibes</p>
+        </div>
+      </div>
+      <div class="actions">
+        <a href="index.html" class="btn">🏠 Voltar</a>
+      </div>
+    </header>
+
+    <main>
+      <h2 style="font-family:'Orbitron',sans-serif;color:var(--accent);margin-bottom:20px">
+        💳 Pagamento
+      </h2>
+
+      <div class="opcao-pagamento">
+        <label>
+          <input type="radio" name="metodo" value="cartao" checked> Cartão
+        </label>
+        <label>
+          <input type="radio" name="metodo" value="pix"> PIX
+        </label>
+      </div>
+
+      
+      <form id="cartaoForm">
+        <label>Nome no Cartão
+          <input type="text" required placeholder="Nome completo">
+        </label>
+        <label>Número do Cartão
+          <input type="text" required placeholder="0000 0000 0000 0000" maxlength="19">
+        </label>
+        <label>Validade
+          <input type="text" required placeholder="MM/AA" maxlength="5">
+        </label>
+        <label>CVV
+          <input type="text" required placeholder="123" maxlength="3">
+        </label>
+        <button type="submit" class="btn neon">Finalizar Compra</button>
+      </form>
+
+     
+      <div id="pixForm">
+        <p style="text-align:center;font-size:16px;color:var(--accent)">
+          Escaneie o QR Code abaixo para pagar via PIX:
+        </p>
+        <img id="qrCodePix" src="" alt="PIX QR Code">
+        <button id="btnPixConfirmar" class="btn neon" style="margin-top:15px">Confirmar Pagamento PIX</button>
+      </div>
+
+      <div id="mensagemSucesso" style="display:none;text-align:center;margin-top:20px;color:green;font-weight:bold">
+        ✅ Pagamento realizado com sucesso!
+      </div>
+    </main>
+
+    <footer>
+      <div class="small">© 2025 Glitz & Gloom — Todos os direitos reservados</div>
+    </footer>
+  </div>
+
+  <script>
+    const cartaoForm = document.getElementById("cartaoForm");
+    const pixForm = document.getElementById("pixForm");
+    const msgSucesso = document.getElementById("mensagemSucesso");
+    const qrCodePix = document.getElementById("qrCodePix");
+
+    
+    cartaoForm.style.display = "flex";
+
+   
+    document.querySelectorAll('input[name="metodo"]').forEach(radio => {
+      radio.addEventListener("change", (e) => {
+        if(e.target.value === "cartao") {
+          cartaoForm.style.display = "flex";
+          pixForm.style.display = "none";
+        } else {
+          cartaoForm.style.display = "none";
+          pixForm.style.display = "flex";
+          gerarQRCode();
+        }
+      });
+    });
+
+
+    function gerarQRCode() {
+      
+      const valorPix = (Math.random() * 100 + 10).toFixed(2); 
+      const idPedido = Date.now(); 
+      const pixTexto = `pix://pixpagamento?valor=${valorPix}&pedido=${idPedido}`;
+
+      // API para gerar QR Code
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(pixTexto)}`;
+      qrCodePix.src = url;
+    }
+
+  
+    cartaoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("carrinho");
+      cartaoForm.style.display = "none";
+      msgSucesso.style.display = "block";
+      setTimeout(() => window.location.href = "index.html", 4000);
+    });
+
+    
+    document.getElementById("btnPixConfirmar").addEventListener("click", () => {
+      localStorage.removeItem("carrinho");
+      pixForm.style.display = "none";
+      msgSucesso.style.display = "block";
+      setTimeout(() => window.location.href = "index.html", 4000);
+    });
+  </script>
+</body>
+</html>

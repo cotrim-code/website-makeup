@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glitz & Gloom — Categorias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="logo1.png">
+  <style>
+    .categorias-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .categoria-card {
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 15px rgba(255,0,255,0.2);
+    }
+    .categoria-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .categoria-card .grid {
+      display: grid;
+      gap: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">G&amp;G</div>
+        <div>
+          <h1>Glitz &amp; Gloom</h1>
+          <p>Makeup • Y2K vibes</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="index.html" class="btn">🏠 Voltar</a>
+        <button id="btnCarrinho" class="btn neon">Carrinho (0)</button>
+      </div>
+    </header>
+
+    <main>
+     
+<section class="hero">
+  <div class="hero-card">
+    <h2>Categorias 🪩</h2>
+    <p>Encontre seu brilho Y2K por tipo de produto.</p>
+  </div>
+ 
+</section>
+
+      <div class="categorias-grid">
+        
+        <div class="categoria-card">
+          <h3>💄 Batons</h3>
+          <div class="grid">
+            <article class="card">
+              <img src="batom1.png" alt="Batom Cosmic Red" class="product-img">
+              <div class="meta">
+                <h3>Batom Cosmic Red</h3>
+                <div class="price">R$ 39,90</div>
+                <a href="produto.html?id=batom-rose" class="btn outline">Ver</a>
+                <button class="btn neon">Adicionar</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="categoria-card">
+          <h3>🌌 Sombras</h3>
+          <div class="grid">
+            <article class="card">
+              <img src="sombra2.png" alt="Sombra Galaxy Blue" class="product-img">
+              <div class="meta">
+                <h3>Sombra Galaxy Blue</h3>
+                <div class="price">R$ 49,90</div>
+                <a href="produto.html?id=sombra-galaxy" class="btn outline">Ver</a>
+                <button class="btn neon">Adicionar</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="categoria-card">
+          <h3>✨ Iluminadores</h3>
+          <div class="grid">
+            <article class="card">
+              <img src="iluminador1.png" alt="Iluminador Moonlight" class="product-img">
+              <div class="meta">
+                <h3>Iluminador Moonlight</h3>
+                <div class="price">R$ 59,90</div>
+                <a href="produto.html?id=iluminador-moon" class="btn outline">Ver</a>
+                <button class="btn neon">Adicionar</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="categoria-card">
+          <h3>🎁 Kits</h3>
+          <div class="grid">
+            <article class="card">
+              <img src="kit1.png" alt="Kit Y2K Glam" class="product-img">
+              <div class="meta">
+                <h3>Kit Y2K Glam</h3>
+                <div class="price">R$ 129,90</div>
+                <a href="produto.html?id=kit" class="btn outline">Ver</a>
+                <button class="btn neon">Adicionar</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <footer>
+      <div class="small">© 2025 Glitz & Gloom — Todos os direitos reservados</div>
+    </footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    function atualizarContadorCarrinho() {
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+      let totalQtd = carrinho.reduce((soma, item) => soma + item.qtd, 0);
+      document.getElementById("btnCarrinho").textContent = "Carrinho (" + totalQtd + ")";
+    }
+
+    function adicionarAoCarrinho(produto) {
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+      const existente = carrinho.find(p => p.nome === produto.nome);
+      if (existente) {
+        existente.qtd += 1;
+      } else {
+        produto.qtd = 1;
+        carrinho.push(produto);
+      }
+
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+      atualizarContadorCarrinho();
+      mostrarToast("✨ " + produto.nome + " adicionado ao carrinho!");
+    }
+
+ 
+    function mostrarToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    document.querySelectorAll(".btn.neon").forEach(btn => {
+      if (btn.textContent.includes("Adicionar")) {
+        btn.addEventListener("click", e => {
+          const card = e.target.closest(".card");
+          const nome = card.querySelector("h3").textContent;
+          const preco = card.querySelector(".price").textContent;
+          const imagem = card.querySelector("img").src;
+          adicionarAoCarrinho({ nome, preco, imagem });
+        });
+      }
+    });
+
+ 
+    document.getElementById("btnCarrinho").addEventListener("click", () => {
+      window.location.href = "carrinho.html";
+    });
+
+    atualizarContadorCarrinho();
+  </script>
+</body>
+</html>

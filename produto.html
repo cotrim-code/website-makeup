@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glitz & Gloom — Produto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="logo1.png">
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">G&amp;G</div>
+        <div>
+          <h1>Glitz &amp; Gloom</h1>
+          <p>Makeup • Y2K vibes</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="index.html" class="btn">🏠 Voltar</a>
+        <button id="btnCarrinho" class="btn neon">Carrinho (0)</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img id="produto-imagem" class="product-img" alt="Imagem do Produto" style="max-height:350px;object-fit:contain">
+        <div class="hero-card">
+          <h2 id="produto-nome">Nome do Produto</h2>
+          <p id="produto-desc">Descrição do produto vai aqui.</p>
+          <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+            <div id="produto-preco" class="price" style="font-size:22px"></div>
+            <button id="btnAddProduto" class="btn neon">Adicionar ao carrinho</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="small">© 2025 Glitz & Gloom — Todos os direitos reservados</div>
+    </footer>
+  </div>
+
+  
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+  
+    const produtos = {
+      "batom-rose": {
+        nome: "Velvet Lip Paint",
+        descricao: "Batom com textura aveludada, cor intensa e brilho Y2K. Embalagem cromada e fórmula hidratante.",
+        preco: "R$49,90",
+        imagem: "batom1.png"
+      },
+      "paleta-galaxy": {
+        nome: "Paleta Cosmic 09 cores",
+        descricao: "Paleta de sombras com 12 cores vibrantes e cintilantes, perfeita para looks futuristas.",
+        preco: "R$129,90",
+        imagem: "paleta1.png"
+      },
+      "gloss-neon": {
+        nome: "Gloss Holográfico",
+        descricao: "Gloss com efeito holográfico e brilho neon para um acabamento super Y2K.",
+        preco: "R$39,90",
+        imagem: "gloss1.png"
+      },
+      "pinceis-chrome": {
+        nome: "Kit Pincéis Oncinha",
+        descricao: "Conjunto de 8 pincéis cromados para aplicação perfeita de maquiagem.",
+        preco: "R$89,90",
+        imagem: "pinceis1.png"
+      },
+      "iluminador-moon": {
+        nome: "Moonlight Glow",
+        descricao: "Iluminador em pó com partículas refletivas que deixam sua pele com brilho lunar Y2K.",
+        preco: "R$59,90",
+        imagem: "iluminador1.png"
+      },
+      "delineador-neon": {
+        nome: "Neon Vibes Liner",
+        descricao: "Delineador líquido neon de longa duração, ideal para traços vibrantes futuristas.",
+        preco: "R$34,90",
+        imagem: "delineador1.png"
+      },
+      "blush-candy": {
+        nome: "Candy Pop Blush",
+        descricao: "Blush rosa chiclete com acabamento glow retrô, inspirado no estilo 2000s.",
+        preco: "R$44,90",
+        imagem: "blush1.png"
+      },
+      "sombra-galaxy": {
+        nome: "Sombra Galaxy Blue",
+        descricao: "Sombra com tons de azul galaxia.",
+        preco: "R$49,90",
+        imagem: "sombra2.png"
+      },
+      "kit-glam": {
+        nome: "Kit Y2k Glm",
+        descricao: "Kit com paleta de sombras batons e muito mais.",
+        preco: "R$129,90",
+        imagem: "kit1.png"
+      }
+    };
+    
+
+   
+    function mostrarToast(msg) {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3500);
+    }
+
+    function atualizarContadorCarrinho() {
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+      let totalQtd = carrinho.reduce((soma, item) => soma + (item.qtd || 0), 0);
+      const btn = document.getElementById("btnCarrinho");
+      if (btn) btn.textContent = "Carrinho (" + totalQtd + ")";
+    }
+
+    function adicionarAoCarrinho(produto) {
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+      const existente = carrinho.find(p => p.nome === produto.nome);
+      if (existente) {
+        existente.qtd = (existente.qtd || 0) + 1;
+      } else {
+        produto.qtd = 1;
+        carrinho.push(produto);
+      }
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+      atualizarContadorCarrinho();
+      mostrarToast("✨ " + produto.nome + " adicionado ao carrinho!");
+    }
+
+    
+    const btnCarrinho = document.getElementById("btnCarrinho");
+    if (btnCarrinho) {
+      btnCarrinho.addEventListener("click", () => {
+        window.location.href = "carrinho.html";
+      });
+    }
+
+   
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    const imgEl = document.getElementById("produto-imagem");
+    const nomeEl = document.getElementById("produto-nome");
+    const descEl = document.getElementById("produto-desc");
+    const precoEl = document.getElementById("produto-preco");
+    const btnAdd = document.getElementById("btnAddProduto");
+
+    if (id && produtos[id]) {
+      const p = produtos[id];
+      if (imgEl) { imgEl.src = p.imagem; imgEl.alt = p.nome; }
+      if (nomeEl) nomeEl.textContent = p.nome;
+      if (descEl) descEl.textContent = p.descricao;
+      if (precoEl) precoEl.textContent = p.preco;
+    } else {
+      if (nomeEl) nomeEl.textContent = "Produto não encontrado";
+      if (descEl) descEl.textContent = "Verifique se o link está correto.";
+      // desativa botão
+      if (btnAdd) btnAdd.disabled = true;
+    }
+
+    
+    if (btnAdd) {
+      btnAdd.addEventListener("click", () => {
+        if (id && produtos[id]) {
+          const p = produtos[id];
+          adicionarAoCarrinho({ nome: p.nome, preco: p.preco, imagem: p.imagem });
+        } else {
+          mostrarToast("Produto inválido.");
+        }
+      });
+    }
+
+    atualizarContadorCarrinho();
+  </script>
+</body>
+</html>

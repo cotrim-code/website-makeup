@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glitz & Gloom — Coleção Completa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="logo1.png">
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">G&amp;G</div>
+        <div>
+          <h1>Glitz &amp; Gloom</h1>
+          <p>Makeup • Y2K vibes</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="index.html" class="btn">🏠 Voltar</a>
+        <button id="btnCarrinho" class="btn neon">Carrinho (0)</button>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2 class="text-center">✨ Coleção Completa Y2K ✨</h2>
+        <p class="text-center">Leve todos os itens da coleção Glitz & Gloom e brilhe em qualquer ocasião!</p>
+
+        <div class="grid" id="lista-colecao"></div>
+
+        <div style="text-align:center;margin-top:20px;">
+          <button id="comprarColecao" class="btn neon big">🛒 Comprar Coleção Completa</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="small">© 2025 Glitz & Gloom — Todos os direitos reservados</div>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // === Produtos da coleção ===
+    const produtos = {
+      "batom-rose": {
+        nome: "Velvet Lip Paint",
+        preco: "R$49,90",
+        imagem: "batom1.png"
+      },
+      "paleta-galaxy": {
+        nome: "Paleta Cosmic 09 cores",
+        preco: "R$129,90",
+        imagem: "paleta1.png"
+      },
+      "gloss-neon": {
+        nome: "Gloss Holográfico",
+        preco: "R$39,90",
+        imagem: "gloss1.png"
+      },
+      "pinceis-chrome": {
+        nome: "Kit Pincéis Oncinha",
+        preco: "R$89,90",
+        imagem: "pinceis1.png"
+      },
+      "iluminador-moon": {
+        nome: "Moonlight Glow",
+        preco: "R$59,90",
+        imagem: "iluminador1.png"
+      },
+      "delineador-neon": {
+        nome: "Neon Vibes Liner",
+        preco: "R$34,90",
+        imagem: "delineador1.png"
+      },
+      "blush-candy": {
+        nome: "Candy Pop Blush",
+        preco: "R$44,90",
+        imagem: "blush1.png"
+      }
+    };
+
+    // === Funções do carrinho ===
+    function mostrarToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    function atualizarContadorCarrinho() {
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+      let totalQtd = carrinho.reduce((soma, item) => soma + (item.qtd || 0), 0);
+      document.getElementById("btnCarrinho").textContent = "Carrinho (" + totalQtd + ")";
+    }
+
+    function adicionarAoCarrinho(produto) {
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+      const existente = carrinho.find(p => p.nome === produto.nome);
+      if (existente) {
+        existente.qtd += 1;
+      } else {
+        produto.qtd = 1;
+        carrinho.push(produto);
+      }
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+      atualizarContadorCarrinho();
+      mostrarToast("✨ " + produto.nome + " adicionado ao carrinho!");
+    }
+
+    // === Renderizar coleção ===
+    const grid = document.getElementById("lista-colecao");
+    for (let id in produtos) {
+      const p = produtos[id];
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <img class="product-img" src="${p.imagem}" alt="${p.nome}">
+        <div class="meta">
+          <h3>${p.nome}</h3>
+          <div class="price">${p.preco}</div>
+          <div class="buy">
+            <a href="produto.html?id=${id}" class="btn outline">Ver</a>
+            <button class="btn neon">Adicionar</button>
+          </div>
+        </div>
+      `;
+      card.querySelector("button").addEventListener("click", () => {
+        adicionarAoCarrinho({ nome: p.nome, preco: p.preco, imagem: p.imagem });
+      });
+      grid.appendChild(card);
+    }
+
+    // === Comprar coleção completa ===
+    document.getElementById("comprarColecao").addEventListener("click", () => {
+      for (let id in produtos) {
+        const p = produtos[id];
+        adicionarAoCarrinho({ nome: p.nome, preco: p.preco, imagem: p.imagem });
+      }
+      mostrarToast("💜 Coleção completa adicionada ao carrinho!");
+    });
+
+    // === Botão do carrinho ===
+    document.getElementById("btnCarrinho").addEventListener("click", () => {
+      window.location.href = "carrinho.html";
+    });
+
+    atualizarContadorCarrinho();
+  </script>
+</body>
+</html>

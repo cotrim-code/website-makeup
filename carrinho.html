@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glitz & Gloom — Carrinho</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="logo1.png">
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">G&amp;G</div>
+        <div>
+          <h1>Glitz &amp; Gloom</h1>
+          <p>Makeup • Y2K vibes</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="index.html" class="btn">🏠 Voltar</a>
+        <button id="btnCarrinho" class="btn neon">Carrinho (0)</button>
+        <button id="btnPagar" class="btn neon">💳 Finalizar Compra</button>
+
+      </div>
+    </header>
+
+    <main>
+    
+      <div style="text-align:center; margin-top:20px;">
+        <button id="btnEsvaziar" class="btn outline">🗑️ Esvaziar Carrinho</button>
+      </div>
+
+      <h2 style="font-family:'Orbitron',sans-serif;color:var(--accent);margin-bottom:20px">
+        🛒 Seu Carrinho
+      </h2>
+
+      <div id="carrinho-lista" class="grid"></div>
+
+      <div id="carrinho-vazio" style="display:none;text-align:center;margin-top:40px">
+        <p style="color:var(--accent);font-size:18px">✨ Seu carrinho está vazio ✨</p>
+      </div>
+
+      <div id="carrinho-total" style="margin-top:30px;text-align:right;font-size:20px;font-weight:bold;color:var(--accent)">
+        Total: R$ 0,00
+      </div>
+    </main>
+
+    <footer>
+      <div class="small">© 2025 Glitz & Gloom — Todos os direitos reservados</div>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+    const lista = document.getElementById("carrinho-lista");
+    const vazio = document.getElementById("carrinho-vazio");
+    const totalEl = document.getElementById("carrinho-total");
+
+    function mostrarToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function atualizarCarrinho() {
+      lista.innerHTML = "";
+      if (carrinho.length === 0) {
+        vazio.style.display = "block";
+        totalEl.textContent = "Total: R$ 0,00";
+        return;
+      }
+
+      vazio.style.display = "none";
+      let total = 0;
+
+      carrinho.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <img class="product-img" src="${item.imagem}" alt="${item.nome}">
+          <div class="meta">
+            <h3>${item.nome}</h3>
+            <div class="price">${item.preco}</div>
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+              <button class="btn outline" onclick="alterarQtd(${index}, -1)">-</button>
+              <span style="color:white">${item.qtd}</span>
+              <button class="btn outline" onclick="alterarQtd(${index}, 1)">+</button>
+            </div>
+            <button class="btn neon" style="margin-top:10px" onclick="remover(${index})">Remover</button>
+          </div>
+        `;
+        lista.appendChild(card);
+
+        const precoNum = parseFloat(item.preco.replace("R$", "").replace(",", "."));
+        total += precoNum * item.qtd;
+      });
+
+      totalEl.textContent = "Total: R$ " + total.toFixed(2).replace(".", ",");
+    }
+
+    function alterarQtd(index, delta) {
+      carrinho[index].qtd += delta;
+      if (carrinho[index].qtd <= 0) carrinho.splice(index, 1);
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+      atualizarCarrinho();
+      atualizarContadorCarrinho();
+    }
+
+    function remover(index) {
+      carrinho.splice(index, 1);
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+      atualizarCarrinho();
+      atualizarContadorCarrinho();
+    }
+
+    function atualizarContadorCarrinho() {
+      let totalQtd = carrinho.reduce((soma, item) => soma + item.qtd, 0);
+      document.getElementById("btnCarrinho").textContent = "Carrinho (" + totalQtd + ")";
+    }
+
+    document.getElementById("btnEsvaziar").addEventListener("click", () => {
+      carrinho = [];
+      localStorage.removeItem("carrinho");
+      atualizarCarrinho();
+      atualizarContadorCarrinho();
+      mostrarToast("🗑️ Carrinho esvaziado!");
+    });
+
+    document.getElementById("btnCarrinho").addEventListener("click", () => {
+      window.location.href = "carrinho.html";
+    });
+
+    atualizarCarrinho();
+    atualizarContadorCarrinho();
+    document.getElementById("btnPagar").addEventListener("click", () => {
+    window.location.href = "pagamento.html";
+});
+
+  </script>
+</body>
+</html>
